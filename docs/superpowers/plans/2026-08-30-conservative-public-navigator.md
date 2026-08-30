@@ -112,7 +112,7 @@
 
 - [ ] Document scope, limitations, official sources, and non-affiliation.
 - [ ] Configure `contents: read`, `pages: write`, `id-token: write` only at deploy job where needed.
-- [ ] Use `actions/checkout@v4`, `actions/setup-node@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4`.
+- [ ] Pin the latest stable majors to immutable release SHAs: `actions/checkout@v7.0.1`, `actions/setup-node@v7.0.0`, `actions/configure-pages@v6.0.0`, `actions/upload-pages-artifact@v5.0.0`, and `actions/deploy-pages@v5.0.0`.
 - [ ] Verify the uploaded artifact is `dist` and the first-push Pages setup path is documented.
 
 ### Task 10: Clean verification, commit, push, and live QA
@@ -127,4 +127,3 @@
 - [ ] Commit and push `main` to the approved empty repository.
 - [ ] Set Pages build type to `workflow`, wait for successful workflow and Pages deployment.
 - [ ] Verify live page identity, non-blank content, console health, primary interaction, mobile viewport, and no asset 404s.
-
