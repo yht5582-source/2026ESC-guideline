@@ -1,8 +1,10 @@
-import { documents, scopeStatements } from '../data/documents';
+import { documents, scopeStatements, topics } from '../data/documents';
+import type { DocumentFilter } from '../domain/search';
+import ExternalLink from './ExternalLink';
 
 interface HomeProps {
   onOpenOrganizer: () => void;
-  onOpenExplorer: () => void;
+  onOpenExplorer: (filter?: DocumentFilter) => void;
 }
 
 function ArrowIcon() {
@@ -19,7 +21,7 @@ export default function Home({ onOpenOrganizer, onOpenExplorer }: HomeProps) {
       <section className="hero">
         <div className="hero-copy">
           <p className="edition-label">CONSERVATIVE PUBLIC EDITION · 2026</p>
-          <h1>2026 ESC 文件導航</h1>
+          <h1 tabIndex={-1}>2026 ESC 文件導航</h1>
           <p className="hero-lead">把臨床問題整理成清楚的查閱路徑，再回到 ESC 官方文件核對正式內容。</p>
           <div className="scope-banner" role="note">
             <strong>使用邊界</strong>
@@ -33,7 +35,7 @@ export default function Home({ onOpenOrganizer, onOpenExplorer }: HomeProps) {
             <span className="entry-description">先過 Safety Gate，再建立不含治療指示的閱讀清單。</span>
             <span className="entry-action">開始整理 <ArrowIcon /></span>
           </button>
-          <button type="button" className="entry-card entry-secondary" onClick={onOpenExplorer}>
+          <button type="button" className="entry-card entry-secondary" onClick={() => onOpenExplorer()}>
             <span className="entry-index">02</span>
             <span className="entry-title">直接查四份文件</span>
             <span className="entry-description">依主題或關鍵字搜尋本站原創導覽卡。</span>
@@ -59,9 +61,12 @@ export default function Home({ onOpenOrganizer, onOpenExplorer }: HomeProps) {
               <ul className="focus-list" aria-label={`${document.title}查閱面向`}>
                 {document.focuses.slice(0, 3).map((focus) => <li key={focus}>{focus}</li>)}
               </ul>
-              <a href={document.officialUrl} target="_blank" rel="noreferrer noopener">
-                開啟 ESC 官方頁面：{document.title} <ArrowIcon />
-              </a>
+              <div className="module-actions">
+                <ExternalLink href={document.officialUrl}>開啟 ESC 官方頁面：{document.title}</ExternalLink>
+                <button type="button" className="module-topics" onClick={() => onOpenExplorer(document.id)}>
+                  查看 {topics.filter((topic) => topic.documentId === document.id).length} 張導覽卡 <ArrowIcon />
+                </button>
+              </div>
             </article>
           ))}
         </div>

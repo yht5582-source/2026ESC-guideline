@@ -12,19 +12,20 @@
 
 ## 四份官方文件
 
-- [2026 ESC Guidelines for the management of heart failure](https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/heart-failure/)
-- [2026 ESC Guidelines on Cardiac Rehabilitation](https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiac-rehabilitation/)
-- [2026 ESC Guidelines for the management of cardiovascular disease and chronic kidney disease](https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-chronic-kidney-disease/)
-- [Fifth Universal Definition of Myocardial Infarction (2026)](https://esc365.escardio.org/presentation/320625)
+- [2026 ESC Guidelines for the management of heart failure](https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/heart-failure/)
+- [2026 ESC Guidelines on Cardiac Rehabilitation](https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiac-rehabilitation/)
+- [2026 ESC Guidelines for the management of cardiovascular disease and chronic kidney disease](https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-chronic-kidney-disease/)
+- [Fifth Universal Definition of Myocardial Infarction (2026)](https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/universal-definition-myocardial-infarction/)
 
-官方文件公開日期：2026-08-28。網站內文字為原創的主題層級導覽，不取代原始文件。
+官方文件公開日期：2026-08-28。連結一律使用 ESC 公開網站 `www.escardio.org` 的指引頁面（v1.1 前誤用內部 CMS 主機與 ESC365 簡報頁）。網站內文字為原創的主題層級導覽，不取代原始文件。
 
 ## 功能
 
-- 雙入口首頁：整理臨床查閱問題／直接查四份文件。
-- Safety Gate 先於閱讀清單呈現，明確區分 urgent、unknown 與資訊導覽狀態。
-- 依文件、繁體中文或英文關鍵字篩選 24 張原創導覽卡。
-- 可列印查閱清單；列印內容不含任何病人識別資訊。
+- 雙入口首頁：整理臨床查閱問題／直接查四份文件；每份文件卡可直接開啟該文件的導覽卡。
+- 網址記錄目前頁面（`#/organizer`、`#/explorer/<文件>`），重新整理、返回鍵與書籤都會回到同一頁。
+- Safety Gate 先於閱讀清單呈現，明確區分 urgent、unknown 與資訊導覽狀態；產生清單後會隨輸入即時更新，不會停留在過期結果。
+- 依文件、繁體中文或英文關鍵字（含文件名稱，空白分隔多詞）篩選 24 張原創導覽卡。
+- 可列印查閱清單（附產生時間與使用邊界）；列印內容不含任何病人識別資訊。
 - 響應式、鍵盤可操作並支援 reduced motion。
 
 ## 本機執行
@@ -43,7 +44,7 @@ npm run preview
 
 ## 測試
 
-目前測試套件包含 295 項測試：資料契約、搜尋、閱讀清單、Safety Gate、243 種三態輸入空間中的固定邊界矩陣，以及主要 UI 互動。部署 workflow 會依序執行 `npm ci`、typecheck、完整 tests 與 production build，成功後才上傳 `dist` Pages artifact。
+目前測試套件包含 396 項測試：資料契約、搜尋、閱讀清單、Safety Gate、完整 243 種三態輸入組合矩陣、hash 路由，以及主要 UI 互動。部署 workflow 會依序執行 `npm ci`、typecheck、完整 tests 與 production build，成功後才上傳 `dist` Pages artifact。
 
 ## GitHub Pages 首次啟用
 

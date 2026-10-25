@@ -13,7 +13,7 @@ const matrix = Array.from({ length: 3 ** keys.length }, (_, caseIndex) => {
     cursor = Math.floor(cursor / values.length);
   }
   return { caseIndex, signals };
-}).slice(0, 169);
+});
 
 describe('deterministic Safety Gate boundary matrix', () => {
   it.each(matrix)('case $caseIndex preserves urgent > unknown > informational precedence', ({ signals }) => {

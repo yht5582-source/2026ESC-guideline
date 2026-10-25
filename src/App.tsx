@@ -1,36 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Explorer from './components/Explorer';
 import Home from './components/Home';
 import Organizer from './components/Organizer';
 import { scopeStatements } from './data/documents';
+import { isDocumentFilter, type DocumentFilter } from './domain/search';
 
 type View = 'home' | 'organizer' | 'explorer';
 
+interface Route {
+  view: View;
+  filter: DocumentFilter;
+}
+
+interface RouteState extends Route {
+  // 每次導覽遞增：回到頁首，並讓速查頁套用連結指定的文件篩選。
+  visit: number;
+}
+
+// 以 hash 保存目前頁面，讓重新整理、返回鍵與書籤都能回到同一頁（GitHub Pages 不需伺服器設定）。
+export function parseRoute(hash: string): Route {
+  const [view, filter] = hash.replace(/^#\/?/, '').split('/');
+  if (view === 'organizer') return { view: 'organizer', filter: 'all' };
+  if (view === 'explorer') return { view: 'explorer', filter: isDocumentFilter(filter) ? filter : 'all' };
+  return { view: 'home', filter: 'all' };
+}
+
+export function routeHash(view: View, filter: DocumentFilter = 'all'): string {
+  if (view === 'home') return '#/';
+  return view === 'explorer' && filter !== 'all' ? `#/explorer/${filter}` : `#/${view}`;
+}
+
 export default function App() {
-  const [view, setView] = useState<View>('home');
+  const [route, setRoute] = useState<RouteState>(() => ({ ...parseRoute(window.location.hash), visit: 0 }));
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    const onHashChange = () => setRoute((current) => ({ ...parseRoute(window.location.hash), visit: current.visit + 1 }));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+  }, [route.view, route.visit]);
+
+  function navigate(view: View, filter: DocumentFilter = 'all') {
+    const hash = routeHash(view, filter);
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    setRoute((current) => ({ view, filter, visit: current.visit + 1 }));
+  }
+
+  const { view } = route;
 
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">跳至主要內容</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>跳至主要內容</a>
       <header className="site-header">
-        <button className="brand" type="button" onClick={() => setView('home')} aria-label="返回首頁">
-          <span className="brand-mark">26</span>
+        <a className="brand" href={routeHash('home')} onClick={(event) => { event.preventDefault(); navigate('home'); }} aria-label="返回首頁">
+          <span className="brand-mark" aria-hidden="true">26</span>
           <span><strong>ESC 文件導航</strong><small>保守公開版</small></span>
-        </button>
+        </a>
         <nav aria-label="主要導覽">
-          <button type="button" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>首頁</button>
-          <button type="button" aria-current={view === 'organizer' ? 'page' : undefined} onClick={() => setView('organizer')}>查閱整理</button>
-          <button type="button" aria-current={view === 'explorer' ? 'page' : undefined} onClick={() => setView('explorer')}>文件速查</button>
+          {([['home', '首頁'], ['organizer', '查閱整理'], ['explorer', '文件速查']] as const).map(([target, label]) => (
+            <a
+              key={target}
+              href={routeHash(target)}
+              aria-current={view === target ? 'page' : undefined}
+              onClick={(event) => { event.preventDefault(); navigate(target); }}
+            >{label}</a>
+          ))}
         </nav>
       </header>
       <div className="global-boundary" role="note">
         <strong>非臨床決策系統</strong>
         <span>{scopeStatements.nonPrescriptive}</span>
       </div>
-      <main id="main-content">
-        {view === 'home' ? <Home onOpenOrganizer={() => setView('organizer')} onOpenExplorer={() => setView('explorer')} /> : null}
+      <main id="main-content" tabIndex={-1}>
+        {view === 'home' ? (
+          <Home
+            onOpenOrganizer={() => navigate('organizer')}
+            onOpenExplorer={(filter) => navigate('explorer', filter)}
+          />
+        ) : null}
         {view === 'organizer' ? <Organizer /> : null}
-        {view === 'explorer' ? <Explorer /> : null}
+        {view === 'explorer' ? (
+          <Explorer
+            key={route.visit}
+            initialFilter={route.filter}
+            onFilterChange={(filter) => {
+              const hash = routeHash('explorer', filter);
+              if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+            }}
+          />
+        ) : null}
       </main>
       <footer className="site-footer">
         <div><strong>2026 ESC 文件導航</strong><p>{scopeStatements.nonAffiliation}</p></div>

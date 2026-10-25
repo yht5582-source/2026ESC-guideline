@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documents, scopeStatements } from './documents';
+import { allGuidelinesUrl, documents, scopeStatements } from './documents';
 
 describe('2026 ESC public document metadata', () => {
   it('contains exactly four documents', () => expect(documents).toHaveLength(4));
@@ -8,7 +8,9 @@ describe('2026 ESC public document metadata', () => {
   it('keeps English official names for link context', () => expect(documents.every((item) => item.englishTitle.startsWith('2026') || item.englishTitle.startsWith('Fifth'))).toBe(true));
   it('records the public release date', () => expect(documents.every((item) => item.published === '2026-08-28')).toBe(true));
   it('uses secure official links', () => expect(documents.every((item) => item.officialUrl.startsWith('https://'))).toBe(true));
-  it('links only to ESC-owned domains', () => expect(documents.every((item) => new URL(item.officialUrl).hostname.endsWith('escardio.org'))).toBe(true));
+  it('links only to the public ESC site', () => expect(documents.every((item) => new URL(item.officialUrl).hostname === 'www.escardio.org')).toBe(true));
+  it('links to ESC guideline pages', () => expect(documents.every((item) => item.officialUrl.startsWith(allGuidelinesUrl) && item.officialUrl !== allGuidelinesUrl)).toBe(true));
+  it('uses a unique official page per document', () => expect(new Set(documents.map((item) => item.officialUrl)).size).toBe(4));
   it('does not present recommendation classes', () => expect(documents.every((item) => !/Class\s+[I1]|Level\s+[ABC]/i.test(item.summary))).toBe(true));
   it('does not contain dosing language', () => expect(documents.every((item) => !/\bmg\b|劑量|滴定/i.test(item.summary))).toBe(true));
   it('offers multiple reading focuses', () => expect(documents.every((item) => item.focuses.length >= 4)).toBe(true));

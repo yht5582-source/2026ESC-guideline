@@ -6,6 +6,8 @@ export const scopeStatements = Object.freeze({
   sourceBoundary: '本站只協助整理查閱問題；完整內容與正式用語請回到 ESC 官方文件確認。',
 });
 
+export const allGuidelinesUrl = 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/';
+
 export const documents: readonly EscDocument[] = Object.freeze([
   {
     id: 'heart-failure',
@@ -14,7 +16,7 @@ export const documents: readonly EscDocument[] = Object.freeze([
     published: '2026-08-28',
     summary: '從預防、早期辨識到長期照護，整理心衰竭分類、疾病階段與跨專業照護歷程的官方查閱入口。',
     focuses: ['疾病階段', '臨床辨識', '照護歷程', '跨團隊合作', '追蹤與轉銜'],
-    officialUrl: 'https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/heart-failure/',
+    officialUrl: 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/heart-failure/',
     accent: '#9f2942',
   },
   {
@@ -24,7 +26,7 @@ export const documents: readonly EscDocument[] = Object.freeze([
     published: '2026-08-28',
     summary: '導覽心臟復健的轉介、團隊、核心構面、服務模式與成效評估，協助使用者建立原始文件查閱順序。',
     focuses: ['轉介與評估', '團隊組成', '核心構面', '服務模式', '結果評估'],
-    officialUrl: 'https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiac-rehabilitation/',
+    officialUrl: 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cardiac-rehabilitation/',
     accent: '#b55b35',
   },
   {
@@ -34,7 +36,7 @@ export const documents: readonly EscDocument[] = Object.freeze([
     published: '2026-08-28',
     summary: '以心腎共同照護視角整理篩檢、分流、共病、照護協作與服務規劃，並連結官方 STAMP on CKD 簡介。',
     focuses: ['篩檢', '分流', '心腎共病', '跨科協作', '服務規劃'],
-    officialUrl: 'https://corporate-prod.dxc.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-chronic-kidney-disease/',
+    officialUrl: 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/cvd-chronic-kidney-disease/',
     accent: '#32706e',
   },
   {
@@ -44,7 +46,7 @@ export const documents: readonly EscDocument[] = Object.freeze([
     published: '2026-08-28',
     summary: '提供心肌損傷、臨床情境、檢驗與影像證據、事件分類等查閱面向；本站不執行心肌梗塞判定。',
     focuses: ['心肌損傷', '臨床情境', '檢驗證據', '影像證據', '事件分類'],
-    officialUrl: 'https://esc365.escardio.org/presentation/320625',
+    officialUrl: 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/universal-definition-myocardial-infarction/',
     accent: '#395a86',
   },
 ]);

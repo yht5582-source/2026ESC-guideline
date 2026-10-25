@@ -1,4 +1,4 @@
-import { documents } from '../data/documents';
+import { allGuidelinesUrl, documents } from '../data/documents';
 import type { CareSetting, DocumentId, SafetySignals } from '../types';
 import { evaluateSafety, type SafetyResult } from './safetyGate';
 
@@ -35,8 +35,6 @@ export interface ReadingChecklist {
   safety: SafetyResult;
 }
 
-const allGuidelinesUrl = 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/';
-
 export function buildReadingChecklist(input: OrganizerInput): ReadingChecklist {
   const document = documents.find((item) => item.id === input.documentId);
   const safety = evaluateSafety(input.signals);
@@ -56,9 +54,9 @@ export function buildReadingChecklist(input: OrganizerInput): ReadingChecklist {
   }
 
   if (input.interests.length > 0) {
-    for (const interestId of input.interests) {
-      const option = interestOptions.find((item) => item.id === interestId);
-      if (option) items.push(`查閱面向：${option.label}。`);
+    // 依選項固定順序輸出（不受點選先後影響），並自動去除重複。
+    for (const option of interestOptions) {
+      if (input.interests.includes(option.id)) items.push(`查閱面向：${option.label}。`);
     }
   } else {
     items.push('尚未選擇查閱面向；請先補充要回答的問題。');

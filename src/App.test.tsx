@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import App from './App';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App, { parseRoute, routeHash } from './App';
 
 function openOrganizer() {
   render(<App />);
@@ -13,6 +13,8 @@ function openExplorer() {
 }
 
 describe('public navigator interface', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/'));
+
   it('renders the product heading', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2026 ESC 文件導航');
@@ -45,7 +47,7 @@ describe('public navigator interface', () => {
 
   it('returns home from the navigation', () => {
     openExplorer();
-    fireEvent.click(screen.getByRole('button', { name: '首頁' }));
+    fireEvent.click(screen.getByRole('link', { name: '首頁' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2026 ESC 文件導航');
   });
 
@@ -105,5 +107,80 @@ describe('public navigator interface', () => {
     openOrganizer();
     fireEvent.click(screen.getByRole('button', { name: '產生查閱清單' }));
     expect(screen.getByRole('button', { name: '列印查閱清單' })).toBeEnabled();
+  });
+
+  it('updates the Safety Gate live after a red flag is added', () => {
+    openOrganizer();
+    fireEvent.click(screen.getByRole('button', { name: '產生查閱清單' }));
+    expect(screen.getByRole('heading', { name: '安全資訊仍不完整' })).toBeVisible();
+    fireEvent.click(screen.getByRole('radio', { name: '昏厥或倒下：是' }));
+    expect(screen.getByRole('heading', { name: /先依院內急症流程/ })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: '安全資訊仍不完整' })).not.toBeInTheDocument();
+  });
+
+  it('clears every organizer input', () => {
+    openOrganizer();
+    fireEvent.change(screen.getByLabelText('主要文件'), { target: { value: 'cvd-ckd' } });
+    fireEvent.click(screen.getByRole('radio', { name: '目前仍有胸部不適：是' }));
+    fireEvent.click(screen.getByRole('button', { name: '產生查閱清單' }));
+    fireEvent.click(screen.getByRole('button', { name: '清除所有輸入' }));
+    expect(screen.getByLabelText('主要文件')).toHaveValue('');
+    expect(screen.getByRole('radio', { name: '目前仍有胸部不適：未知' })).toBeChecked();
+    expect(screen.queryByRole('heading', { name: '查閱問題清單' })).not.toBeInTheDocument();
+  });
+
+  it('records the current view in the URL hash', () => {
+    openExplorer();
+    expect(window.location.hash).toBe('#/explorer');
+  });
+
+  it('opens the explorer pre-filtered from a module card', () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole('heading', { name: '心衰竭' }).closest('article')!).getByRole('button', { name: /查看 6 張導覽卡/ }));
+    expect(screen.getByLabelText('文件篩選')).toHaveValue('heart-failure');
+    expect(window.location.hash).toBe('#/explorer/heart-failure');
+  });
+
+  it('restores the explorer filter from the URL', () => {
+    window.history.replaceState(null, '', '/#/explorer/mi-definition');
+    render(<App />);
+    expect(screen.getByLabelText('文件篩選')).toHaveValue('mi-definition');
+    expect(screen.getByText('顯示 6 個主題')).toBeVisible();
+  });
+
+  it('finds every heart-failure card by the document name', () => {
+    openExplorer();
+    fireEvent.change(screen.getByRole('searchbox', { name: '搜尋主題' }), { target: { value: '心衰竭' } });
+    expect(screen.getByText('顯示 7 個主題')).toBeVisible();
+  });
+
+  it('links to all ESC guidelines from the empty state', () => {
+    openExplorer();
+    fireEvent.change(screen.getByRole('searchbox', { name: '搜尋主題' }), { target: { value: 'zzz-no-match' } });
+    expect(screen.getByRole('link', { name: /前往 ESC 全部臨床指引/ })).toHaveAttribute('href', expect.stringContaining('all-esc-practice-guidelines'));
+  });
+
+  it('labels external links as leaving the site', () => {
+    render(<App />);
+    expect(screen.getAllByRole('link', { name: /開啟 ESC 官方頁面/ })[0]).toHaveAccessibleName(/另開新視窗/);
+  });
+});
+
+describe('hash routes', () => {
+  it.each([
+    ['', 'home', 'all'],
+    ['#/', 'home', 'all'],
+    ['#/organizer', 'organizer', 'all'],
+    ['#/explorer', 'explorer', 'all'],
+    ['#/explorer/cvd-ckd', 'explorer', 'cvd-ckd'],
+    ['#/explorer/not-a-document', 'explorer', 'all'],
+    ['#/unknown', 'home', 'all'],
+    ['#main-content', 'home', 'all'],
+  ])('parses %s', (hash, view, filter) => {
+    expect(parseRoute(hash)).toEqual({ view, filter });
+  });
+
+  it('round-trips explorer filters', () => {
+    expect(parseRoute(routeHash('explorer', 'cardiac-rehab'))).toEqual({ view: 'explorer', filter: 'cardiac-rehab' });
   });
 });

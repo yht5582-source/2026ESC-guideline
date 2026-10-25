@@ -40,4 +40,9 @@ describe('reading-question organizer', () => {
   it('never labels output as a recommendation', () => expect(buildReadingChecklist(baseInput).heading).not.toMatch(/建議|處方/));
   it('includes the official-source reminder', () => expect(buildReadingChecklist(baseInput).items.join(' ')).toMatch(/官方文件/));
   it('does not accept patient identifiers', () => expect(Object.keys(baseInput)).not.toContain('patientName'));
+  it('lists interests in option order regardless of click order', () => {
+    const items = buildReadingChecklist({ ...baseInput, interests: ['data-quality', 'overview'] }).items.filter((item) => item.startsWith('查閱面向'));
+    expect(items).toEqual(['查閱面向：文件架構與範圍。', '查閱面向：資料品質、未知值與時間脈絡。']);
+  });
+  it('falls back to all ESC guidelines without a document', () => expect(buildReadingChecklist({ ...baseInput, documentId: null }).officialUrl).toMatch(/all-esc-practice-guidelines\/$/));
 });

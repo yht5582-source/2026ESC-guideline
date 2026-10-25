@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { documents } from '../data/documents';
-import { buildReadingChecklist, careSettingLabels, interestOptions, type InterestId, type ReadingChecklist } from '../domain/organizer';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { documents, scopeStatements } from '../data/documents';
+import { buildReadingChecklist, careSettingLabels, interestOptions, type InterestId } from '../domain/organizer';
 import { emptySafetySignals, signalLabels } from '../domain/safetyGate';
 import type { CareSetting, DocumentId, SafetySignals, TernarySignal } from '../types';
+import ExternalLink from './ExternalLink';
 import SafetyPanel from './SafetyPanel';
 
 function cloneEmptySignals(): SafetySignals {
@@ -14,7 +15,21 @@ export default function Organizer() {
   const [careSetting, setCareSetting] = useState<CareSetting | null>(null);
   const [interests, setInterests] = useState<InterestId[]>([]);
   const [signals, setSignals] = useState<SafetySignals>(cloneEmptySignals);
-  const [result, setResult] = useState<ReadingChecklist | null>(null);
+  // 產生後即隨輸入即時更新，避免畫面停留在過期的 Safety Gate 結果。
+  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const result = useMemo(
+    () => (generatedAt ? buildReadingChecklist({ documentId, careSetting, interests, signals }) : null),
+    [generatedAt, documentId, careSetting, interests, signals],
+  );
+
+  useEffect(() => {
+    if (scrollRequest === 0) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    resultsRef.current?.scrollIntoView?.({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    resultsRef.current?.focus({ preventScroll: true });
+  }, [scrollRequest]);
 
   function toggleInterest(id: InterestId) {
     setInterests((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -26,14 +41,23 @@ export default function Organizer() {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    setResult(buildReadingChecklist({ documentId, careSetting, interests, signals }));
+    setGeneratedAt(new Date());
+    setScrollRequest((count) => count + 1);
+  }
+
+  function reset() {
+    setDocumentId(null);
+    setCareSetting(null);
+    setInterests([]);
+    setSignals(cloneEmptySignals());
+    setGeneratedAt(null);
   }
 
   return (
     <section className="tool-page organizer-page" aria-labelledby="organizer-title">
       <div className="tool-intro">
         <p className="section-kicker">READING QUESTION ORGANIZER</p>
-        <h1 id="organizer-title">整理查閱問題</h1>
+        <h1 id="organizer-title" tabIndex={-1}>整理查閱問題</h1>
         <p>不輸入姓名、病歷號或自由文字病史。輸出只是一份閱讀準備清單。</p>
       </div>
 
@@ -94,11 +118,15 @@ export default function Organizer() {
           ))}
         </fieldset>
 
-        <button className="primary-button" type="submit">產生查閱清單</button>
+        <div className="form-actions">
+          <button className="primary-button" type="submit">{result ? '重新產生並捲至結果' : '產生查閱清單'}</button>
+          <button className="text-button" type="button" onClick={reset}>清除所有輸入</button>
+        </div>
       </form>
 
       {result ? (
-        <div className="organizer-results">
+        <div className="organizer-results" ref={resultsRef} tabIndex={-1} aria-label="查閱結果">
+          <p className="live-note">結果會隨上方輸入即時更新。</p>
           <SafetyPanel result={result.safety} />
           <section className="checklist-panel" aria-live="polite">
             <div className="checklist-header">
@@ -109,8 +137,9 @@ export default function Organizer() {
               <span className={result.complete ? 'status-complete' : 'status-incomplete'}>{result.complete ? '資料已選擇' : '資料不完整'}</span>
             </div>
             <ol>{result.items.map((item) => <li key={item}>{item}</li>)}</ol>
+            <p className="print-meta">產生時間：{generatedAt?.toLocaleString('zh-TW', { hour12: false })}　·　{scopeStatements.nonPrescriptive}　·　{scopeStatements.nonAffiliation}</p>
             <div className="result-actions">
-              <a className="primary-link" href={result.officialUrl} target="_blank" rel="noreferrer noopener">開啟 ESC 官方文件</a>
+              <ExternalLink className="primary-link" href={result.officialUrl}>{documentId ? '開啟 ESC 官方文件' : '前往 ESC 全部臨床指引'}</ExternalLink>
               <button type="button" className="text-button" onClick={() => window.print()}>列印查閱清單</button>
             </div>
           </section>
