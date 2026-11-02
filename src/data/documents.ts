@@ -4,6 +4,8 @@ export const scopeStatements = Object.freeze({
   nonPrescriptive: '本網站不提供個別診斷、風險分數、治療建議或處方。',
   nonAffiliation: '本網站為獨立製作，非 ESC 官方產品，亦未受 ESC 背書。',
   sourceBoundary: '本站只協助整理查閱問題；完整內容與正式用語請回到 ESC 官方文件確認。',
+  teaching: '教學用途：病例皆為虛構，內容不含藥物劑量，也不依個別病人資料產生建議。',
+  teachingSource: '內容為本站以自己的話改寫的教學摘要，非 ESC 官方內容；Class/Level 與完整條文請以官方文件為準。',
 });
 
 export const allGuidelinesUrl = 'https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/';

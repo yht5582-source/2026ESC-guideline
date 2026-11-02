@@ -166,12 +166,83 @@ describe('public navigator interface', () => {
   });
 });
 
+describe('teaching tabs', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/'));
+
+  it.each([
+    ['示範病例', '#/cases'],
+    ['考題', '#/quiz'],
+    ['心智圖', '#/map'],
+  ])('opens %s from the navigation', (label, hash) => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: label }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(label);
+    expect(window.location.hash).toBe(hash);
+  });
+
+  it('opens the quiz from the home page', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^考題/ }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('考題');
+  });
+
+  it('restores a teaching tab from the URL', () => {
+    window.history.replaceState(null, '', '/#/map');
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('心智圖');
+  });
+
+  it('states the teaching boundary on teaching tabs', () => {
+    window.history.replaceState(null, '', '/#/cases');
+    render(<App />);
+    expect(screen.getByRole('note')).toHaveTextContent('病例皆為虛構');
+  });
+
+  it('shows six cases with collapsed answers', () => {
+    window.history.replaceState(null, '', '/#/cases');
+    const { container } = render(<App />);
+    expect(container.querySelectorAll('.case-card')).toHaveLength(6);
+    expect(container.querySelectorAll('details[open]')).toHaveLength(0);
+  });
+
+  it('grades an answer, locks the question and can reset', () => {
+    window.history.replaceState(null, '', '/#/quiz');
+    render(<App />);
+    const options = within(screen.getByRole('group', { name: '第 1 題選項' }));
+    fireEvent.click(options.getByRole('button', { name: /HFrEF/ }));
+    expect(screen.getByText('已答 1 / 20 題，答對 1 題')).toBeVisible();
+    expect(options.getByRole('button', { name: /HFpEF/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '重新作答' }));
+    expect(screen.getByText('已答 0 / 20 題，答對 0 題')).toBeVisible();
+    expect(options.getByRole('button', { name: /HFpEF/ })).toBeEnabled();
+  });
+
+  it('reveals the right answer after a wrong choice', () => {
+    window.history.replaceState(null, '', '/#/quiz');
+    render(<App />);
+    fireEvent.click(within(screen.getByRole('group', { name: '第 1 題選項' })).getByRole('button', { name: /HFmrEF/ }));
+    expect(screen.getByText('答案是 B')).toBeVisible();
+    expect(screen.getByText('已答 1 / 20 題，答對 0 題')).toBeVisible();
+  });
+
+  it('does not write answers to browser storage', () => {
+    window.history.replaceState(null, '', '/#/quiz');
+    render(<App />);
+    fireEvent.click(within(screen.getByRole('group', { name: '第 2 題選項' })).getAllByRole('button')[0]);
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
+  });
+});
+
 describe('hash routes', () => {
   it.each([
     ['', 'home', 'all'],
     ['#/', 'home', 'all'],
     ['#/organizer', 'organizer', 'all'],
     ['#/explorer', 'explorer', 'all'],
+    ['#/cases', 'cases', 'all'],
+    ['#/quiz', 'quiz', 'all'],
+    ['#/map', 'map', 'all'],
     ['#/explorer/cvd-ckd', 'explorer', 'cvd-ckd'],
     ['#/explorer/not-a-document', 'explorer', 'all'],
     ['#/unknown', 'home', 'all'],

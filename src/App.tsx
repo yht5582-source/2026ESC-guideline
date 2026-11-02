@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import Explorer from './components/Explorer';
 import Home from './components/Home';
 import Organizer from './components/Organizer';
+import { Cases, MindMap, Quiz } from './components/Teaching';
 import { scopeStatements } from './data/documents';
 import { isDocumentFilter, type DocumentFilter } from './domain/search';
 
-type View = 'home' | 'organizer' | 'explorer';
+export type View = 'home' | 'organizer' | 'explorer' | 'cases' | 'quiz' | 'map';
 
 interface Route {
   view: View;
@@ -20,7 +21,7 @@ interface RouteState extends Route {
 // 以 hash 保存目前頁面，讓重新整理、返回鍵與書籤都能回到同一頁（GitHub Pages 不需伺服器設定）。
 export function parseRoute(hash: string): Route {
   const [view, filter] = hash.replace(/^#\/?/, '').split('/');
-  if (view === 'organizer') return { view: 'organizer', filter: 'all' };
+  if (view === 'organizer' || view === 'cases' || view === 'quiz' || view === 'map') return { view, filter: 'all' };
   if (view === 'explorer') return { view: 'explorer', filter: isDocumentFilter(filter) ? filter : 'all' };
   return { view: 'home', filter: 'all' };
 }
@@ -66,7 +67,7 @@ export default function App() {
           <span><strong>ESC 文件導航</strong><small>保守公開版</small></span>
         </a>
         <nav aria-label="主要導覽">
-          {([['home', '首頁'], ['organizer', '查閱整理'], ['explorer', '文件速查']] as const).map(([target, label]) => (
+          {([['home', '首頁'], ['organizer', '查閱整理'], ['explorer', '文件速查'], ['cases', '示範病例'], ['quiz', '考題'], ['map', '心智圖']] as const).map(([target, label]) => (
             <a
               key={target}
               href={routeHash(target)}
@@ -78,13 +79,14 @@ export default function App() {
       </header>
       <div className="global-boundary" role="note">
         <strong>非臨床決策系統</strong>
-        <span>{scopeStatements.nonPrescriptive}</span>
+        <span>{view === 'cases' || view === 'quiz' || view === 'map' ? scopeStatements.teaching : scopeStatements.nonPrescriptive}</span>
       </div>
       <main id="main-content" tabIndex={-1}>
         {view === 'home' ? (
           <Home
             onOpenOrganizer={() => navigate('organizer')}
             onOpenExplorer={(filter) => navigate('explorer', filter)}
+            onOpenTeaching={(target) => navigate(target)}
           />
         ) : null}
         {view === 'organizer' ? <Organizer /> : null}
@@ -98,6 +100,9 @@ export default function App() {
             }}
           />
         ) : null}
+        {view === 'cases' ? <Cases /> : null}
+        {view === 'quiz' ? <Quiz /> : null}
+        {view === 'map' ? <MindMap /> : null}
       </main>
       <footer className="site-footer">
         <div><strong>2026 ESC 文件導航</strong><p>{scopeStatements.nonAffiliation}</p></div>

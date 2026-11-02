@@ -1,3 +1,4 @@
+import { cases, quizQuestions } from '../data/teaching';
 import { documents, scopeStatements, topics } from '../data/documents';
 import type { DocumentFilter } from '../domain/search';
 import ExternalLink from './ExternalLink';
@@ -5,6 +6,7 @@ import ExternalLink from './ExternalLink';
 interface HomeProps {
   onOpenOrganizer: () => void;
   onOpenExplorer: (filter?: DocumentFilter) => void;
+  onOpenTeaching: (view: 'cases' | 'quiz' | 'map') => void;
 }
 
 function ArrowIcon() {
@@ -15,7 +17,7 @@ function ArrowIcon() {
   );
 }
 
-export default function Home({ onOpenOrganizer, onOpenExplorer }: HomeProps) {
+export default function Home({ onOpenOrganizer, onOpenExplorer, onOpenTeaching }: HomeProps) {
   return (
     <>
       <section className="hero">
@@ -69,6 +71,27 @@ export default function Home({ onOpenOrganizer, onOpenExplorer }: HomeProps) {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="modules-section teach-section" aria-labelledby="teach-title">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">LEARN</p>
+            <h2 id="teach-title">用病例與考題學四份文件</h2>
+          </div>
+          <p>{scopeStatements.teaching}</p>
+        </div>
+        <div className="teach-grid">
+          <button type="button" className="teach-link" onClick={() => onOpenTeaching('cases')}>
+            <strong>示範病例</strong><span>{cases.length} 個虛構病例，逐步展開解析。</span><ArrowIcon />
+          </button>
+          <button type="button" className="teach-link" onClick={() => onOpenTeaching('quiz')}>
+            <strong>考題</strong><span>{quizQuestions.length} 題，含基礎與高階，附解析與來源。</span><ArrowIcon />
+          </button>
+          <button type="button" className="teach-link" onClick={() => onOpenTeaching('map')}>
+            <strong>心智圖</strong><span>四份文件的重點結構，一頁複習。</span><ArrowIcon />
+          </button>
         </div>
       </section>
     </>
