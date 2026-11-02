@@ -225,6 +225,37 @@ describe('teaching tabs', () => {
     expect(screen.getByText('已答 1 / 20 題，答對 0 題')).toBeVisible();
   });
 
+  it('collapses and reopens a mind map branch', () => {
+    window.history.replaceState(null, '', '/#/map');
+    render(<App />);
+    const branch = screen.getByRole('button', { name: 'Screen' });
+    expect(branch).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('至少每年複檢')).toBeVisible();
+    fireEvent.click(branch);
+    expect(branch).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('至少每年複檢')).not.toBeInTheDocument();
+    fireEvent.click(branch);
+    expect(screen.getByText('至少每年複檢')).toBeVisible();
+  });
+
+  it('collapses a whole document tree in the mind map', () => {
+    window.history.replaceState(null, '', '/#/map');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: '心臟復健' }));
+    expect(screen.queryByRole('button', { name: '適應症' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Screen' })).toBeVisible();
+  });
+
+  it('collapses and expands the whole mind map at once', () => {
+    window.history.replaceState(null, '', '/#/map');
+    const { container } = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: '全部收合' }));
+    expect(container.querySelectorAll('.map-leaves')).toHaveLength(0);
+    expect(container.querySelectorAll('.map-branch')).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: '全部展開' }));
+    expect(container.querySelectorAll('.map-leaves')).toHaveLength(20);
+  });
+
   it('does not write answers to browser storage', () => {
     window.history.replaceState(null, '', '/#/quiz');
     render(<App />);

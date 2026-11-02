@@ -136,27 +136,55 @@ export function Quiz() {
 }
 
 export function MindMap() {
+  // 收合狀態只留在記憶體；鍵為文件 id，或「文件 id/分支名稱」。
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+
+  function toggle(key: string) {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
+  function collapseAll() {
+    setCollapsed(new Set(mapTrees.flatMap((tree) => tree.branches.map((branch) => `${tree.document}/${branch.label}`))));
+  }
+
   return (
     <section className="tool-page" aria-labelledby="map-title">
       <div className="tool-intro">
         <p className="section-kicker">MIND MAP</p>
         <h1 id="map-title" tabIndex={-1}>心智圖</h1>
-        <p>四份文件的重點結構，適合做完病例與考題後複習。</p>
+        <p>四份文件的重點結構，適合做完病例與考題後複習。點文件或分支名稱可以收合。</p>
+      </div>
+      <div className="map-actions">
+        <button type="button" className="text-button" onClick={collapseAll}>全部收合</button>
+        <button type="button" className="text-button" onClick={() => setCollapsed(new Set())}>全部展開</button>
       </div>
       <div className="map-grid">
         {mapTrees.map((tree) => {
           const document = documentOf(tree.document);
+          const treeOpen = !collapsed.has(tree.document);
           return (
             <article className="map-card" key={tree.document} style={{ '--accent': document.accent } as React.CSSProperties}>
-              <h2>{document.title}</h2>
-              <ul className="map-branches">
-                {tree.branches.map((branch) => (
-                  <li key={branch.label}>
-                    <strong>{branch.label}</strong>
-                    <ul className="map-leaves">{branch.leaves.map((leaf) => <li key={leaf}>{leaf}</li>)}</ul>
-                  </li>
-                ))}
-              </ul>
+              <h2>
+                <button type="button" className="map-root" aria-expanded={treeOpen} onClick={() => toggle(tree.document)}>{document.title}</button>
+              </h2>
+              {treeOpen ? (
+                <ul className="map-branches">
+                  {tree.branches.map((branch) => {
+                    const key = `${tree.document}/${branch.label}`;
+                    const branchOpen = !collapsed.has(key);
+                    return (
+                      <li key={branch.label}>
+                        <button type="button" className="map-branch" aria-expanded={branchOpen} onClick={() => toggle(key)}>{branch.label}</button>
+                        {branchOpen ? <ul className="map-leaves">{branch.leaves.map((leaf) => <li key={leaf}>{leaf}</li>)}</ul> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </article>
           );
         })}

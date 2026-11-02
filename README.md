@@ -29,7 +29,7 @@
 - 可列印查閱清單（附產生時間與使用邊界）；列印內容不含任何病人識別資訊。
 - 示範病例 6 例（`#/cases`）：逐步展開解析，每步附來源。
 - 考題 20 題（`#/quiz`）：基礎與高階各 10 題，選項順序固定，A–D 正解各 5 題；答案只留在記憶體。
-- 心智圖（`#/map`）：四份文件的重點結構。靜態內容，指引更新時需手動修改 `src/data/teaching.ts`。
+- 心智圖（`#/map`）：四份文件的重點結構，文件與分支都可收合，也可全部收合或展開。靜態內容，指引更新時需手動修改 `src/data/teaching.ts`。
 - 響應式、鍵盤可操作並支援 reduced motion。
 
 ## 本機執行
@@ -48,7 +48,7 @@ npm run preview
 
 ## 測試
 
-目前測試套件包含 426 項測試：資料契約、搜尋、閱讀清單、Safety Gate、完整 243 種三態輸入組合矩陣、hash 路由、主要 UI 互動，以及教學內容的題數、答案分布與不含劑量檢查。部署 workflow 會依序執行 `npm ci`、typecheck、完整 tests 與 production build，成功後才上傳 `dist` Pages artifact。
+目前測試套件包含 429 項測試：資料契約、搜尋、閱讀清單、Safety Gate、完整 243 種三態輸入組合矩陣、hash 路由、主要 UI 互動，以及教學內容的題數、答案分布與不含劑量檢查。部署 workflow 會依序執行 `npm ci`、typecheck、完整 tests 與 production build，成功後才上傳 `dist` Pages artifact。
 
 ## GitHub Pages 首次啟用
 

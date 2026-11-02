@@ -228,13 +228,20 @@ main:focus, h1:focus, .organizer-results:focus { outline: none; }
 .quiz-feedback .source-line { margin-top: .4rem; }
 .map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .map-card { padding: 1.4rem; border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--paper); }
-.map-card h2 { display: inline-block; margin: 0; padding: .45rem .9rem; border-radius: .25rem; background: var(--accent); color: white; font-size: 1.05rem; font-weight: 700; }
+.map-actions { display: flex; gap: 1.2rem; margin-bottom: 1rem; }
+.map-grid { align-items: start; }
+.map-card h2 { margin: 0; font-size: 1.05rem; }
+.map-root, .map-branch { display: inline-flex; align-items: center; gap: .45rem; border: 0; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.map-root { padding: .45rem .9rem; border-radius: .25rem; background: var(--accent); color: white; }
+.map-branch { padding: 0; background: none; color: var(--accent); }
+.map-branch:hover { text-decoration: underline; }
+.map-root::before, .map-branch::before { content: ""; flex: none; width: .4rem; height: .4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.map-root[aria-expanded="true"]::before, .map-branch[aria-expanded="true"]::before { transform: translateY(-.1rem) rotate(45deg); }
 .map-branches, .map-leaves { list-style: none; margin: 0; padding: 0; }
 .map-branches { margin-left: 1rem; }
 .map-branches > li { position: relative; padding: .9rem 0 0 1.1rem; border-left: 2px solid var(--accent); }
 .map-branches > li:last-child { border-left-color: transparent; }
 .map-branches > li::before { content: ""; position: absolute; top: 0; left: -2px; width: 1rem; height: 1.45rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
-.map-branches strong { color: var(--accent); }
 .map-leaves { margin-top: .35rem; margin-left: .3rem; border-left: 1px solid var(--line); }
 .map-leaves li { position: relative; padding: .2rem 0 .2rem .9rem; color: #4f5a6a; font-size: .88rem; line-height: 1.5; }
 .map-leaves li::before { content: ""; position: absolute; top: .8rem; left: 0; width: .6rem; border-top: 1px solid #b8bec6; }
