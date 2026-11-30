@@ -347,3 +347,5 @@ main:focus, h1:focus, .organizer-results:focus { outline: none; }
 
 }
 /* print-hierarchy:end */
+
+@media print { .organizer-results :is(.safety-panel,.checklist-header){ border-inline-start:3pt solid #1c4861; padding:6pt 8pt; background:#edf4f6; print-color-adjust:exact; break-inside:avoid; } .organizer-results .checklist-header{margin-block-end:6pt} }
